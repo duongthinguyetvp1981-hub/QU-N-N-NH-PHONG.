@@ -19,14 +19,22 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Cài Java JDK 21 (Temurin)
+      - name: Cài Java JDK 17 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
-      - name: Cài Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Cấu hình Android SDK có sẵn
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMGR="$(command -v sdkmanager || find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          if [ -n "$SDKMGR" ]; then
+            yes | "$SDKMGR" --licenses > /dev/null || true
+          fi
+          echo "Using Android SDK at: $SDK_DIR"
 
       - name: Cài đặt Capacitor
         run: npm install
